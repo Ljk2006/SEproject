@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员 - 图书馆管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-user-shield"></i> 管理员功能</h1>
+                    <p>图书馆管理系统 - 管理员控制台</p>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </div>
+        
+        <div id="alert-container"></div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('books', event)">
+                <i class="fas fa-book"></i> 图书管理
+            </button>
+            <button class="nav-tab" onclick="switchTab('readers', event)">
+                <i class="fas fa-users"></i> 读者管理
+            </button>
+            <button class="nav-tab" onclick="switchTab('borrows', event)">
+                <i class="fas fa-exchange-alt"></i> 借阅管理
+            </button>
+            <button class="nav-tab" onclick="switchTab('overdue', event)">
+                <i class="fas fa-exclamation-triangle"></i> 逾期管理
+            </button>
+            <button class="nav-tab" onclick="switchTab('profile', event)">
+                <i class="fas fa-user-circle"></i> 个人信息
+            </button>
+        </div>
+        
+        <!-- 图书管理 -->
+        <div id="books" class="tab-content active">
+            <h2 style="white-space: nowrap; margin-bottom: 15px;"><i class="fas fa-book"></i> 图书管理</h2>
+            <div style="margin-bottom: 25px;">
+                <button class="btn btn-primary" onclick="showAddBookModal()">
+                    <i class="fas fa-plus"></i> 添加图书
+                </button>
+            </div>
+            <div id="books-list"></div>
+        </div>
+        
+        <!-- 读者管理 -->
+        <div id="readers" class="tab-content">
+            <h2 style="white-space: nowrap; margin-bottom: 15px;"><i class="fas fa-users"></i> 读者管理</h2>
+            <div style="margin-bottom: 25px;">
+                <button class="btn btn-primary" onclick="showAddReaderModal()">
+                    <i class="fas fa-user-plus"></i> 添加读者
+                </button>
+            </div>
+            <div id="readers-list"></div>
+        </div>
+        
+        <!-- 借阅管理 -->
+        <div id="borrows" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-exchange-alt"></i> 借阅管理</h2>
+            <div class="card" style="margin-bottom: 25px;">
+                <div class="form-group">
+                    <label><i class="fas fa-search"></i> 查询读者借阅记录</label>
+                    <div class="search-box">
+                        <input type="text" id="searchReaderId" placeholder="请输入读者ID">
+                        <button class="btn btn-info" onclick="searchBorrows()">
+                            <i class="fas fa-search"></i> 查询
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="borrows-list"></div>
+        </div>
+        
+        <!-- 逾期管理 -->
+        <div id="overdue" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-exclamation-triangle"></i> 逾期记录</h2>
+            <div id="overdue-list"></div>
+        </div>
+        
+        <!-- 个人信息 -->
+        <div id="profile" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-user-circle"></i> 个人信息</h2>
+            <div id="profile-info"></div>
+            <div class="card" style="margin-top: 30px;">
+                <h3><i class="fas fa-key"></i> 修改密码</h3>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> 旧密码</label>
+                    <input type="password" id="oldPassword" placeholder="请输入旧密码">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> 新密码</label>
+                    <input type="password" id="newPassword" placeholder="请输入新密码">
+                </div>
+                <button class="btn btn-primary" onclick="changePassword()">
+                    <i class="fas fa-save"></i> 修改密码
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加图书模态框 -->
+    <div id="addBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加图书</h3>
+                <span class="close" onclick="closeModal('addBookModal')">&times;</span>
+            </div>
+            <form id="addBookForm">
+                <div class="form-group">
+                    <label>图书ID</label>
+                    <input type="text" name="bookId" required>
+                </div>
+                <div class="form-group">
+                    <label>书名</label>
+                    <input type="text" name="bookName" required>
+                </div>
+                <div class="form-group">
+                    <label>作者</label>
+                    <input type="text" name="author">
+                </div>
+                <div class="form-group">
+                    <label>出版社</label>
+                    <input type="text" name="publisher">
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" name="isbn">
+                </div>
+                <div class="form-group">
+                    <label>库存数量</label>
+                    <input type="number" name="stockQuantity" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label>图书类别</label>
+                    <select name="categoryId" id="bookCategorySelect">
+                        <option value="">请选择图书类别（可选）</option>
+                        <option value="CAT001">计算机 (CAT001)</option>
+                        <option value="CAT002">文学 (CAT002)</option>
+                        <option value="CAT003">历史 (CAT003)</option>
+                        <option value="CAT004">科学 (CAT004)</option>
+                        <option value="CAT005">艺术 (CAT005)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">添加</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 编辑图书模态框 -->
+    <div id="editBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑图书</h3>
+                <span class="close" onclick="closeModal('editBookModal')">&times;</span>
+            </div>
+            <form id="editBookForm">
+                <input type="hidden" name="bookId" id="editBookId">
+                <div class="form-group">
+                    <label>书名</label>
+                    <input type="text" name="bookName" id="editBookName" required>
+                </div>
+                <div class="form-group">
+                    <label>作者</label>
+                    <input type="text" name="author" id="editAuthor">
+                </div>
+                <div class="form-group">
+                    <label>出版社</label>
+                    <input type="text" name="publisher" id="editPublisher">
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" name="isbn" id="editIsbn">
+                </div>
+                <div class="form-group">
+                    <label>库存数量</label>
+                    <input type="number" name="stockQuantity" id="editStockQuantity" required>
+                </div>
+                <div class="form-group">
+                    <label>图书类别</label>
+                    <select name="categoryId" id="editBookCategorySelect">
+                        <option value="">请选择图书类别（可选）</option>
+                        <option value="CAT001">计算机 (CAT001)</option>
+                        <option value="CAT002">文学 (CAT002)</option>
+                        <option value="CAT003">历史 (CAT003)</option>
+                        <option value="CAT004">科学 (CAT004)</option>
+                        <option value="CAT005">艺术 (CAT005)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">更新</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 添加读者模态框 -->
+    <div id="addReaderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加读者</h3>
+                <span class="close" onclick="closeModal('addReaderModal')">&times;</span>
+            </div>
+            <form id="addReaderForm">
+                <div class="form-group">
+                    <label>读者ID</label>
+                    <input type="text" name="readerId" required>
+                </div>
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>年龄</label>
+                    <input type="number" name="age">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <input type="text" name="gender">
+                </div>
+                <div class="form-group">
+                    <label>身份证号</label>
+                    <input type="text" name="idCard">
+                </div>
+                <div class="form-group">
+                    <label>电话</label>
+                    <input type="text" name="phone">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">添加</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/js/admin.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>读者 - 图书馆管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-user"></i> 读者功能</h1>
+                    <p>图书馆管理系统 - 读者中心</p>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </div>
+        
+        <div id="alert-container"></div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('borrow', event)">
+                <i class="fas fa-exchange-alt"></i> 借还书
+            </button>
+            <button class="nav-tab" onclick="switchTab('books', event)">
+                <i class="fas fa-search"></i> 图书查询
+            </button>
+            <button class="nav-tab" onclick="switchTab('records', event)">
+                <i class="fas fa-list"></i> 借阅记录
+            </button>
+            <button class="nav-tab" onclick="switchTab('penalties', event)">
+                <i class="fas fa-money-bill-wave"></i> 罚款信息
+            </button>
+            <button class="nav-tab" onclick="switchTab('profile', event)">
+                <i class="fas fa-user-circle"></i> 个人信息
+            </button>
+        </div>
+        
+        <!-- 借还书 -->
+        <div id="borrow" class="tab-content active">
+            <div class="card" style="margin-bottom: 30px;">
+                <h2 style="white-space: nowrap;"><i class="fas fa-book-reader"></i> 借书</h2>
+                <div class="form-group">
+                    <label><i class="fas fa-search"></i> 搜索图书</label>
+                    <div class="search-box">
+                        <input type="text" id="borrowSearchBookName" placeholder="请输入书名进行搜索" onkeypress="if(event.key === 'Enter') searchBooksForBorrow()">
+                        <button class="btn btn-info" onclick="searchBooksForBorrow()">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+                <div id="book-search-results" style="margin-top: 20px;"></div>
+            </div>
+            
+            <div class="card">
+                <h2 style="white-space: nowrap;"><i class="fas fa-undo"></i> 还书</h2>
+                <div id="current-borrows-list"></div>
+            </div>
+        </div>
+        
+        <!-- 图书查询 -->
+        <div id="books" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-search"></i> 图书查询</h2>
+            <div class="card" style="margin-bottom: 25px;">
+                <div class="search-box">
+                    <input type="text" id="searchBookName" placeholder="按书名搜索图书..." onkeypress="if(event.key === 'Enter') searchBooks()">
+                    <button class="btn btn-info" onclick="searchBooks()">
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetBookSearch()">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+            </div>
+            <div id="books-list"></div>
+        </div>
+        
+        <!-- 借阅记录 -->
+        <div id="records" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-list"></i> 借阅记录</h2>
+            <div class="nav-tabs" style="margin-top: 20px; margin-bottom: 20px;">
+                <button class="nav-tab active" onclick="switchBorrowTab('current', event)">
+                    <i class="fas fa-clock"></i> 当前借阅
+                </button>
+                <button class="nav-tab" onclick="switchBorrowTab('history', event)">
+                    <i class="fas fa-history"></i> 历史借阅
+                </button>
+            </div>
+            <div id="records-list"></div>
+        </div>
+        
+        <!-- 罚款信息 -->
+        <div id="penalties" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-money-bill-wave"></i> 罚款信息</h2>
+            <div id="penalties-list"></div>
+        </div>
+        
+        <!-- 个人信息 -->
+        <div id="profile" class="tab-content">
+            <h2 style="white-space: nowrap;"><i class="fas fa-user-circle"></i> 个人信息</h2>
+            <div id="profile-info"></div>
+            <div class="card" style="margin-top: 30px;">
+                <h3><i class="fas fa-key"></i> 修改密码</h3>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> 旧密码</label>
+                    <input type="password" id="oldPassword" placeholder="请输入旧密码">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> 新密码</label>
+                    <input type="password" id="newPassword" placeholder="请输入新密码">
+                </div>
+                <button class="btn btn-primary" onclick="changePassword()">
+                    <i class="fas fa-save"></i> 修改密码
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/reader.js"></script>
+</body>
+</html>
+

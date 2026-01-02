@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 登录</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-form compact">
+        <div class="header compact-header">
+            <div style="font-size: 2.5em; margin-bottom: 10px; color: #667eea;">
+                <i class="fas fa-book-reader"></i>
+            </div>
+            <h1 style="font-size: 1.8em; margin-bottom: 5px;">图书馆管理系统</h1>
+            <p style="font-size: 0.9em; margin: 0;">欢迎回来，请登录您的账号</p>
+        </div>
+        
+        <div id="alert-container"></div>
+        
+        <form id="loginForm">
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-user-tag"></i> 用户类型
+                </label>
+                <select id="userType" name="userType" required>
+                    <option value="">请选择用户类型</option>
+                    <option value="admin">管理员</option>
+                    <option value="reader">读者</option>
+                </select>
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-user"></i> 用户ID
+                </label>
+                <input type="text" id="userId" name="userId" required placeholder="请输入您的用户ID">
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-lock"></i> 密码
+                </label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" required placeholder="请输入您的密码" style="padding-right: 45px;">
+                    <button type="button" id="togglePassword" onclick="togglePasswordVisibility()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #6b7280; cursor: pointer; padding: 5px; font-size: 1.1em; transition: color 0.3s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#6b7280'">
+                        <i class="fas fa-eye-slash" id="passwordIcon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="margin-top: 10px;">
+                <i class="fas fa-sign-in-alt"></i> 登录
+            </button>
+        </form>
+        
+        <div style="margin-top: 20px; text-align: center; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+            <p style="color: #6b7280; margin-bottom: 8px; font-size: 0.9em;">还没有账号？</p>
+            <a href="/register" style="display: inline-block; padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s; font-size: 0.9em;">
+                <i class="fas fa-user-plus"></i> 立即注册
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userType = document.getElementById('userType').value;
+            const userId = document.getElementById('userId').value;
+            const password = document.getElementById('password').value;
+            
+            if (!userType || !userId || !password) {
+                showAlert('请填写完整信息', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userType, userId, password }),
+                    credentials: 'include'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = result.redirect;
+                    }, 1000);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('登录失败: ' + error.message, 'error');
+            }
+        });
+        
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+        
+        // 切换密码显示/隐藏
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = document.getElementById('passwordIcon');
+            
+            if (passwordInput.type === 'password') {
+                // 当前是隐藏状态，点击后显示密码
+                passwordInput.type = 'text';
+                passwordIcon.classList.remove('fa-eye-slash');
+                passwordIcon.classList.add('fa-eye');
+            } else {
+                // 当前是显示状态，点击后隐藏密码
+                passwordInput.type = 'password';
+                passwordIcon.classList.remove('fa-eye');
+                passwordIcon.classList.add('fa-eye-slash');
+            }
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 注册</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-form compact" style="max-width: 500px;">
+        <div class="header compact-header">
+            <div style="font-size: 2.5em; margin-bottom: 10px; color: #667eea;">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h1 style="font-size: 1.8em; margin-bottom: 5px;">读者注册</h1>
+            <p style="font-size: 0.9em; margin: 0;">填写信息完成注册</p>
+        </div>
+        
+        <div id="alert-container"></div>
+        
+        <form id="registerForm">
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-id-card"></i> 读者ID <span class="required-mark">*</span>
+                </label>
+                <input type="text" id="readerId" name="readerId" required placeholder="请输入读者ID">
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-user"></i> 姓名 <span class="required-mark">*</span>
+                </label>
+                <input type="text" id="name" name="name" required placeholder="请输入真实姓名">
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group compact-form-group" style="margin-bottom: 0;">
+                    <label style="font-size: 0.85em;">
+                        <i class="fas fa-birthday-cake"></i> 年龄
+                    </label>
+                    <input type="number" id="age" name="age" placeholder="年龄" min="1" max="120">
+                </div>
+                
+                <div class="form-group compact-form-group" style="margin-bottom: 0;">
+                    <label style="font-size: 0.85em;">
+                        <i class="fas fa-venus-mars"></i> 性别
+                    </label>
+                    <select id="gender" name="gender">
+                        <option value="">请选择</option>
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label style="font-size: 0.85em;">
+                    <i class="fas fa-id-badge"></i> 身份证号 <span style="color: #9ca3af; font-weight: normal;">(可选)</span>
+                </label>
+                <input type="text" id="idCard" name="idCard" placeholder="身份证号" maxlength="18">
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label style="font-size: 0.85em;">
+                    <i class="fas fa-phone"></i> 电话 <span style="color: #9ca3af; font-weight: normal;">(可选)</span>
+                </label>
+                <input type="text" id="phone" name="phone" placeholder="联系电话" maxlength="15">
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-lock"></i> 密码 <span class="required-mark">*</span>
+                </label>
+                <input type="password" id="password" name="password" required placeholder="至少6位" minlength="6">
+            </div>
+            
+            <div class="form-group compact-form-group">
+                <label>
+                    <i class="fas fa-lock"></i> 确认密码 <span class="required-mark">*</span>
+                </label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="再次输入密码" minlength="6">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="margin-top: 10px;">
+                <i class="fas fa-user-plus"></i> 注册
+            </button>
+        </form>
+        
+        <div style="margin-top: 20px; text-align: center; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+            <p style="color: #6b7280; margin-bottom: 8px; font-size: 0.9em;">已有账号？</p>
+            <a href="/login" style="display: inline-block; padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s; font-size: 0.9em;">
+                <i class="fas fa-sign-in-alt"></i> 立即登录
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const readerId = document.getElementById('readerId').value;
+            const name = document.getElementById('name').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // 验证必填项
+            if (!readerId || !name || !password || !confirmPassword) {
+                showAlert('请填写所有必填项', 'error');
+                return;
+            }
+            
+            // 验证密码一致性
+            if (password !== confirmPassword) {
+                showAlert('两次输入的密码不一致', 'error');
+                return;
+            }
+            
+            // 验证密码长度
+            if (password.length < 6) {
+                showAlert('密码长度至少为6位', 'error');
+                return;
+            }
+            
+            // 构建注册数据
+            const registerData = {
+                readerId: readerId,
+                name: name,
+                age: document.getElementById('age').value ? parseInt(document.getElementById('age').value) : null,
+                gender: document.getElementById('gender').value || null,
+                idCard: document.getElementById('idCard').value || null,
+                phone: document.getElementById('phone').value || null,
+                password: password
+            };
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(registerData),
+                    credentials: 'include'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('注册失败: ' + error.message, 'error');
+            }
+        });
+        
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+
